@@ -1,0 +1,106 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { PeliculaService } from '../../services/pelicula.service';
+import { FiltrosPelicula, GeneroCartelera, Pelicula } from '../../models/pelicula';
+import { formatearDuracion } from '../../utils/formato';
+
+
+
+@Component({
+  selector: 'app-cartelera',
+  imports: [FormsModule],
+  templateUrl: './cartelera.html',
+  styleUrl: './cartelera.css',
+})
+
+
+export class Cartelera implements OnInit {
+
+
+  private peliculaService = inject(PeliculaService);
+
+
+
+
+  // Estas son variables para guardar información, Angular las revisa y actualiza automáticamente la pantalla cuando cambian
+  peliculas = signal<Pelicula[]>([]);
+  generos = signal<GeneroCartelera[]>([]);
+  pagina = signal(0);
+  totalPaginas = signal(0);
+  cargando = signal(false);
+  error = signal("");
+  // (Lo hago con signal porque es una variable que cuando cambia se actualiza la pantalla)
+
+
+
+  // Objeto enlazado con el formulario de filtros
+  filtros: FiltrosPelicula = { titulo: "", genero: "", clasificacion: "" };
+  clasificaciones = ["TP", "MAYORES_7", "MAYORES_12", "MAYORES_16", "MAYORES_18"];
+
+
+
+
+
+  // Para poder llamar a la función de "formato.ts" que hice anteriormente
+  formatearDuracion = formatearDuracion;
+
+
+
+  // Se ejecuta solo cuando Angular abre el componente, le pongo dentro "cargarPeliculas" y "cargarGeneros" para que
+  //  le pida esos datos (las películas y los géneros) al backend
+  ngOnInit(): void {
+    this.cargarPeliculas();
+    this.cargarGeneros();
+  }
+
+
+
+
+  cargarPeliculas(): void {
+    this.cargando.set(true);
+    this.error.set("");
+
+
+
+
+    // La petición no se lanza hasta que se hace subscribe()
+    this.peliculaService.listar(this.filtros, this.pagina()).subscribe({
+      next: (respuesta) => {
+        this.peliculas.set(respuesta.content);
+        this.totalPaginas.set(respuesta.totalPages);
+        this.cargando.set(false);
+      },
+      error: () => {
+        this.error.set("No se pudo cargar la cartelera");
+        this.cargando.set(false);
+      },
+    });
+  }
+
+
+
+
+  cargarGeneros(): void {
+    this.peliculaService.listarGeneros().subscribe({
+      next: (lista) => this.generos.set(lista),
+      error: () => console.warn("No se pudieron cargar los géneros"),
+    });
+  }
+
+
+
+
+  // Al filtrar vuelva a la primera página
+  buscar(): void {
+    this.pagina.set(0);
+    this.cargarPeliculas();
+  }
+
+
+
+
+  cambiarPagina(salto: number): void {
+    this.pagina.update((actual) => actual + salto);
+    this.cargarPeliculas();
+  }
+}

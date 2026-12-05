@@ -1,0 +1,71 @@
+<h1>Cartelera</h1>
+
+<!-- Los filtros se ejecutan con el botón o al pulsar Intro -->
+
+
+
+<form class="filtros" (ngSubmit)="buscar()">
+  <input name="titulo" [(ngModel)]="filtros.titulo" placeholder="Buscar por título" aria-label="Título">
+
+
+  <select name="genero" [(ngModel)]="filtros.genero" aria-label="Género">
+    <option value="">Todos los géneros</option>
+    @for (g of generos(); track g.id) {
+      <option [value]="g.nombre">{{ g.nombre }} ({{ g.numeroPeliculasEnCartelera }})</option>
+    }
+  </select>
+
+
+
+
+
+  <select name="clasificacion" [(ngModel)]="filtros.clasificacion" aria-label="Clasificación">
+    <option value="">Todas las edades</option>
+    @for (c of clasificaciones; track c) {
+      <option [value]="c">{{ c }}</option>
+    }
+  </select>
+
+
+
+  <button type="submit">Filtrar</button>
+</form>
+
+
+
+<!-- Estado (cargando, error o resultados) -->
+@if (cargando()) {
+  <p>Cargando películas...</p>
+
+
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+
+
+} @else {
+  <div class="lista">
+
+
+    @for (p of peliculas(); track p.id) {
+      <article class="tarjeta">
+        <h2>{{ p.titulo }}</h2>
+        <p>{{ p.anio }} · {{ formatearDuracion(p.duracion) }} · {{ p.clasificacion }}</p>
+        <p>{{ p.sinopsis }}</p>
+      </article>
+
+
+    } @empty {
+      <p>No hay películas con esos filtros.</p>
+    }
+
+
+  </div>
+
+  @if (totalPaginas() > 1) {
+    <nav class="paginas">
+      <button (click)="cambiarPagina(-1)" [disabled]="pagina() === 0">Anterior</button>
+      <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+      <button (click)="cambiarPagina(1)" [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>
+    </nav>
+  }
+}

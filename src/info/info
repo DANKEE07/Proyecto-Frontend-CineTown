@@ -1,0 +1,4 @@
+El "proxy.conf.json" lo he tenido que crear porque Angular funciona en el puerto 4200 y mi Backend en el 8083 (lo he tenido que modificar).
+Entonces el navegador me estaba bloqueando las peticiones, porque tenían puertos distintos.
+Entre la IA y está página web me ayudo a que funcionara:
+https://stackoverflow.com/questions/37172928/how-to-proxy-api-requests-to-another-server
