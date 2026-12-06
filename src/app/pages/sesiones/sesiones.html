@@ -1,0 +1,41 @@
+<h1>Sesiones disponibles</h1>
+
+<label for="fecha">Selecciona una fecha:</label>
+
+<!-- Para meter la fecha -->
+<input
+  id="fecha"
+  type="date"
+  [value]="fecha()"
+  (change)="fecha.set($any($event.target).value)"
+>
+
+
+<button (click)="buscar()">Buscar sesiones</button>
+
+@if (cargando()) {
+  <p>Cargando sesiones</p>
+
+} @else if (error()) {
+  <p>{{ error() }}</p>
+
+
+} @else {
+
+  @for (s of sesiones(); track s.id) {
+
+    <article>
+      <h2>{{ s.pelicula.titulo }}</h2>
+
+      <p>Sala: {{ s.sala.numero }}</p>
+      <p>Inicio: {{ s.fechaHoraInicio }}</p>
+      <p>Fin: {{ s.fechaHoraFin }}</p>
+      <p>Plazas disponibles: {{ s.plazasDisponibles }}</p>
+      <p>Precio: {{ s.precio }} €</p>
+    </article>
+
+  } @empty {
+    <p>No hay sesiones disponibles para esta fecha.</p>
+  }
+
+}

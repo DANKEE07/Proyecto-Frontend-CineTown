@@ -1,0 +1,23 @@
+<h1>Detalles de la película</h1>
+
+@if (cargando()) {
+  <p>Cargando película...</p>
+} @else if (error()) {
+  <p>{{ error() }}</p>
+} @else if (pelicula(); as p) {
+
+  <h2>{{ p.titulo }}</h2>
+
+  <p>Año: {{ p.anio }}</p>
+  <p>Duración: {{ formatearDuracion(p.duracion) }}</p>
+  <p>Clasificación: {{ p.clasificacion }}</p>
+
+  <h3>Sinopsis</h3>
+  <p>{{ p.sinopsis }}</p>
+
+  <h3>Géneros</h3>
+  @for (g of p.generos; track g.id) {
+    <span>{{ g.nombre }} </span>
+  }
+
+}

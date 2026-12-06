@@ -17,13 +17,12 @@ export class PeliculaService {
 
 
   // GET /peliculas con paginación y filtros
+
+
   listar(filtros: FiltrosPelicula, pagina: number, tamano = 6): Observable<Pagina<Pelicula>> {
-
-
 
     let params = new HttpParams().set("page", pagina).set("size", tamano).set("activo", true); // El Cliente solo ve lo que está en cartelera
     // El HttpParams es para que le pueda meter parámetros (/peliculas?page=0&size=6&activo=true)
-
 
 
     if (filtros.titulo) params = params.set("titulo", filtros.titulo);
@@ -42,4 +41,14 @@ export class PeliculaService {
   listarGeneros(): Observable<GeneroCartelera[]> {
     return this.http.get<GeneroCartelera[]>(`${this.url}/generos`);
   }
+
+
+
+  // Para mostrar películas individualmente (/peliculas/{id})
+  buscarPorId(id: number): Observable<Pelicula> {
+    return this.http.get<Pelicula>(`${this.url}/peliculas/${id}`);
+  }
+
+
+
 }
