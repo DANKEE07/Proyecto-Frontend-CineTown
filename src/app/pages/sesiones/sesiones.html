@@ -13,12 +13,13 @@
 
 <button (click)="buscar()">Buscar sesiones</button>
 
+
 @if (cargando()) {
   <p>Cargando sesiones</p>
 
+
 } @else if (error()) {
   <p>{{ error() }}</p>
-
 
 } @else {
 
@@ -32,10 +33,73 @@
       <p>Fin: {{ s.fechaHoraFin }}</p>
       <p>Plazas disponibles: {{ s.plazasDisponibles }}</p>
       <p>Precio: {{ s.precio }} €</p>
+
+
+      <button (click)="sesionSeleccionada.set(s.id)">
+        Comprar entradas
+      </button>
+
+      @if (sesionSeleccionada() === s.id) {
+
+        <form (ngSubmit)="comprar(s)">
+
+
+          <label>Número de entradas:</label>
+          <input
+            type="number"
+            name="numEntradas"
+            [(ngModel)]="numEntradas"
+            min="1"
+            max="10"
+            required
+          >
+
+
+          <label>Correo electrónico:</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+          >
+
+
+          <button
+            type="submit"
+            [disabled]="!email || numEntradas < 1 || numEntradas > 10">
+            Confirmar compra
+          </button>
+
+
+          <button
+            type="button"
+            (click)="sesionSeleccionada.set(null)">
+            Cancelar
+          </button>
+
+
+        </form>
+      }
+
+
     </article>
+
 
   } @empty {
     <p>No hay sesiones disponibles para esta fecha.</p>
   }
 
+
+}
+
+
+
+@if (mensajeCompra()) {
+  <p>{{ mensajeCompra() }}</p>
+}
+
+
+
+@if (errorCompra()) {
+  <p class="error">{{ errorCompra() }}</p>
 }

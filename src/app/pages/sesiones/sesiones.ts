@@ -1,17 +1,28 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { SesionService } from '../../services/sesion.service';
+import { CompraService } from '../../services/compra.service';
+import { UsuarioService } from '../../services/usuario.service';
 import { Sesion } from '../../models/sesion';
+import { CrearCompra } from '../../models/compra';
 
 @Component({
   selector: 'app-sesiones',
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './sesiones.html',
   styleUrl: './sesiones.css',
 })
 
 
 export class Sesiones implements OnInit {
+
+
+
   private sesionService = inject(SesionService);
+  private compraService = inject(CompraService);
+  private usuarioService = inject(UsuarioService);
+  private router = inject(Router);
 
 
 
@@ -22,11 +33,22 @@ export class Sesiones implements OnInit {
 
 
 
+
+  // Datos del formulario de compra
+  sesionSeleccionada = signal<number | null>(null);
+  numEntradas = 1;
+  email = "";
+
+  mensajeCompra = signal("");
+  errorCompra = signal("");
+
   ngOnInit(): void {
     // Al entrar en la página selecciona la fecha de hoy
     this.fecha.set(new Date().toLocaleDateString("en-CA"));
     this.buscar();
   }
+
+
 
 
 
@@ -37,14 +59,79 @@ export class Sesiones implements OnInit {
 
 
 
+
+
     this.sesionService.listar(this.fecha()).subscribe({
       next: (respuesta) => {
         this.sesiones.set(respuesta);
         this.cargando.set(false);
       },
+
+
       error: () => {
         this.error.set("No se han podido mostrar las sesiones");
         this.cargando.set(false);
+      },
+    });
+  }
+
+
+
+
+  comprar(s: Sesion): void {
+    const usuario = this.usuarioService.obtenerUsuario();
+
+    // Compruebo si hay un usuario conectado
+    if (!usuario) {
+      this.router.navigate(["/login"]);
+      return;
+    }
+
+
+
+
+
+    if (this.numEntradas < 1 || this.numEntradas > 10 || this.numEntradas > s.plazasDisponibles) {
+      this.errorCompra.set("El número de entradas no es válido");
+      return;
+    }
+
+
+
+    const datos: CrearCompra = {
+      idSesion: s.id,
+      idUsuario: usuario.id,
+      numEntradas: this.numEntradas,
+      email: this.email,
+    };
+
+
+
+    this.mensajeCompra.set("");
+    this.errorCompra.set("");
+
+
+
+
+    this.compraService.crearCompra(datos, usuario.token).subscribe({
+      next: (respuesta) => {
+        this.mensajeCompra.set("Compra realizada correctamente. Código: " + respuesta.codigo);
+
+
+
+        this.sesionSeleccionada.set(null);
+        this.numEntradas = 1;
+        this.email = "";
+
+
+
+        // Actualizo las sesiones para mostrar las plazas restantes
+        this.buscar();
+      },
+
+
+      error: () => {
+        this.errorCompra.set("No se ha podido realizar la compra");
       },
     });
   }
