@@ -1,25 +1,70 @@
 <h1>Detalles de la película</h1>
 
+
 @if (cargando()) {
   <p>Cargando película...</p>
+
+
 } @else if (error()) {
   <p>{{ error() }}</p>
+
+
 } @else if (pelicula(); as p) {
-
   <h2>{{ p.titulo }}</h2>
-
   <p>Año: {{ p.anio }}</p>
   <p>Duración: {{ formatearDuracion(p.duracion) }}</p>
   <p>Clasificación: {{ p.clasificacion }}</p>
 
+<!--  He puesto la Sinopsis separada para que quede más bonito como título secundario en vez de con los dos puntos-->
   <h3>Sinopsis</h3>
   <p>{{ p.sinopsis }}</p>
 
   <h3>Géneros</h3>
 
-
   @for (g of p.generos; track g.id) {
     <span>{{ g.nombre }} </span>
   }
 
+  <hr>
+
+  <h2>Sesiones disponibles</h2>
+
+  <label>Selecciona una fecha:</label>
+
+  <input
+    type="date"
+    [ngModel]="fecha()"
+    (ngModelChange)="cambiarFecha($event)"
+  >
+
+
+  @if (cargandoSesiones()) {
+    <p>Buscando sesiones...</p>
+
+
+  } @else if (errorSesiones()) {
+    <p>{{ errorSesiones() }}</p>
+
+
+  } @else if (sesiones().length === 0) {
+    <p>No hay sesiones disponibles para esta fecha.</p>
+
+
+  } @else {
+
+    @for (s of sesiones(); track s.id) {
+      <div>
+        <h3>{{ p.titulo }}</h3>
+
+        <p>Hora: {{ s.fechaHoraInicio | date:'shortTime' }}</p>
+        <p>Sala: {{ s.sala.numero }}</p>
+        <p>Plazas disponibles: {{ s.plazasDisponibles }}</p>
+        <p>Precio: {{ s.precio }} €</p>
+
+        <button type="button" (click)="irAComprar()">Comprar entradas</button>
+      </div>
+
+      <hr>
+    }
+  }
 }
