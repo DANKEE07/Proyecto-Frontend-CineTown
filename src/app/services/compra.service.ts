@@ -22,7 +22,7 @@ export class CompraService {
   crearCompra(datos: CrearCompra, token: string): Observable<Compra> {
     const headers = new HttpHeaders({
       Authorization: `Bearer ${token}`,
-      // El headers lo he tenido que añadir que para que haga efecto el JWT,
+      // El headers lo he tenido que añadir que para que haga efecto el JWT (del auth.interceptor),
       // El {token} es el JWT que se recibe y normalmente después de iniciar sesión
       // Authorization es donde se envía el token, y bearer indica que está utilizando un token de autenticación
     });
