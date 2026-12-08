@@ -130,8 +130,13 @@ export class Sesiones implements OnInit {
       },
 
 
-      error: () => {
-        this.errorCompra.set("No se ha podido realizar la compra");
+      error: (error) => {
+        console.log("Error al comprar:", error);
+
+        this.errorCompra.set(
+          "Error " + error.status + ": " +
+          (error.error?.message || error.message)
+        );
       },
     });
   }
