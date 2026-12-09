@@ -17,14 +17,17 @@
 @if (mensaje()) {
   <p class="ok" role="status">{{ mensaje() }}</p>
 }
+
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
 }
 
 @if (cargando()) {
   <p>Cargando compras...</p>
+
 } @else {
   <p>Mostrando {{ visibles().length }} de {{ compras().length }} compras</p>
+
   @for (c of visibles(); track c.id) {
     <app-compra-item [compra]="c" [puedeCancelar]="puedeCancelar()" (cancelar)="cancelar($event)" />
   } @empty {
