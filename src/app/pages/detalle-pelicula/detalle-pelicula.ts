@@ -16,14 +16,19 @@ import { formatearDuracion } from '../../utils/formato';
 })
 
 
+
+
 export class DetallePelicula implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+
+
 
   private peliculaService = inject(PeliculaService);
   private sesionService = inject(SesionService);
 
 
+  // Detalles de la película
   pelicula = signal<Pelicula | null>(null);
   cargando = signal(true);
   error = signal(""); // Para que me devuelva a la página principal
@@ -32,8 +37,8 @@ export class DetallePelicula implements OnInit {
   // Para ver las sesiones dentro de los detalles de la película
   sesiones = signal<Sesion[]>([]);
   cargandoSesiones = signal(false);
-  errorSesiones = signal('');
-  fecha = signal(new Date().toLocaleDateString('en-CA'));
+  errorSesiones = signal("");
+  fecha = signal(new Date().toLocaleDateString("en-CA"));
 
 
 
@@ -42,9 +47,8 @@ export class DetallePelicula implements OnInit {
 
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
+    const id = Number(this.route.snapshot.paramMap.get("id"));
     // snapshot.paramMap.get("id") coge el ID al que estoy accediendo
-
 
 
 
@@ -74,6 +78,8 @@ export class DetallePelicula implements OnInit {
 
 
 
+    // Llamo al servicio listar (sesion.service) y le dígo que use como parámetro el id
+    // y después el subscribe (esperando la respuesta de la petición que se ha hecho)
     this.sesionService.listar(this.fecha(), id).subscribe({
       next: (respuesta) => {
         this.sesiones.set(respuesta);
@@ -93,6 +99,7 @@ export class DetallePelicula implements OnInit {
 
   cambiarFecha(nuevaFecha: string): void {
     this.fecha.set(nuevaFecha);
+    // Actualiza la fecha que hay en el signal de fecha
 
     const p = this.pelicula();
     if (p) {
