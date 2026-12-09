@@ -37,6 +37,10 @@ export class UsuarioService {
       .post<SesionUsuario>(`${this.url}/auth/login`, datos)
       .pipe(tap((usuario) => this.guardarSesion(usuario)));
   }
+  // Con el .pipe le puedo añadir una operación a lo que recibo del servidor (la operación sería hacer el login)
+  // Con el .tap hace que cuando recibamos una respuesta correcta del servidor pueda hacer algo con ella
+  // (para no pasar a guardar los datos si están mal)
+  // Con el localStorage guardo el usuario, y con el stringify lo convierto en texto
 
 
 
@@ -67,6 +71,10 @@ export class UsuarioService {
     }
   }
 
+  // Con el "const datos..." busco en el navegador si tenemos guardados los datos del
+  // y con el return hago que si los encuentra los devuelva, y si no, devuelva "null" (nada)
+  // El JSON.parse convierte el texto que tenía guardado en un objeto, para poder utilizarlo en el código
+
 
 
 
@@ -84,6 +92,12 @@ export class UsuarioService {
     localStorage.removeItem(CLAVE_USUARIO);
     this.usuario.set(null);
   }
+  // Este simplementa cierra el usuario, así que elimina sesión
+
+
+
+  // JSON.stringify convierte un objeto en texto
+  // JSON.parse convierte un texto en un objeto
 
 
 
