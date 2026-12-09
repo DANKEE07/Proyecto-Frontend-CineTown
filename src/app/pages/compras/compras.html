@@ -1,0 +1,33 @@
+<h1>Todas las compras</h1>
+
+<div class="filtros">
+  <input
+    placeholder="Buscar por código o email"
+    aria-label="Buscar por código o email"
+    [value]="texto()"
+    (input)="texto.set($any($event.target).value)"
+  >
+  <select aria-label="Estado" [value]="estado()" (change)="estado.set($any($event.target).value)">
+    <option value="">Todos los estados</option>
+    <option value="CONFIRMADA">Confirmadas</option>
+    <option value="CANCELADA">Canceladas</option>
+  </select>
+</div>
+
+@if (mensaje()) {
+  <p class="ok" role="status">{{ mensaje() }}</p>
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p>Cargando compras...</p>
+} @else {
+  <p>Mostrando {{ visibles().length }} de {{ compras().length }} compras</p>
+  @for (c of visibles(); track c.id) {
+    <app-compra-item [compra]="c" [puedeCancelar]="puedeCancelar()" (cancelar)="cancelar($event)" />
+  } @empty {
+    <p>No hay compras con esos filtros.</p>
+  }
+}

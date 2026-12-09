@@ -1,7 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { UsuarioService } from '../../services/usuario.service';
+import { mensajeError } from '../../utils/errores';
 
 @Component({
   selector: 'app-login',
@@ -28,12 +30,10 @@ export class Login {
 
 
 
-
   cambiarFormulario(): void {
     this.esRegistro.update((valor) => !valor);
     this.error.set("");
     // Esto es lo que hace que el valor de arriba cambie, cuando el Formulario cambia de "iniciar sesión" a "Registrarse"
-
   }
 
 
@@ -41,16 +41,7 @@ export class Login {
 
   enviar(): void {
     this.error.set("");
-
-
-
-    const datos = {
-      username: this.username,
-      password: this.password,
-    };
-
-
-
+    const datos = { username: this.username, password: this.password };
     const peticion = this.esRegistro()
       ? this.usuarioService.registro(datos)
       : this.usuarioService.login(datos);
@@ -59,21 +50,14 @@ export class Login {
 
 
 
+
     peticion.subscribe({
-
-
-      next: () => {
-        this.router.navigate(["/"]);
-      },
+      next: () => this.router.navigate(['/']),
       // Si recibo una respuesta correcta del servidor (se completa correctamente el registro o login)
 
-
-      error: () => {
-        this.error.set("No se ha podido completar la operación");
-      },
-      // Si da un error (muestra el mensaje de error)
+      error: (e: HttpErrorResponse) => this.error.set(mensajeError(e)),
+      // mensajeError usa el mensaje que envía el servidor ("Usuario o contraseña incorrectos", "Ese usuario ya existe"...)
     });
-
     // Uso un .subscribe() para suscribirme al Observable del UsuarioService
     // y esperar el resultado de lo que el Observable le hace la petición al servidor
   }
