@@ -1,22 +1,23 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CompraService } from '../../services/compra.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { CompraItem } from '../../components/compra-item/compra-item';
 import { Compra } from '../../models/compra';
-import { Router } from '@angular/router';
+import { mensajeError } from '../../utils/errores';
 
 @Component({
   selector: 'app-compra',
-  imports: [FormsModule],
+  imports: [FormsModule, CompraItem],
   templateUrl: './compra.html',
-  styleUrl: './compra.css',
 })
-export class CompraPage {
 
+
+export class CompraPage {
 
   private compraService = inject(CompraService);
   private usuarioService = inject(UsuarioService);
-  private router = inject(Router);
 
 
   codigo = "";
@@ -30,59 +31,42 @@ export class CompraPage {
 
 
 
+  // Busca una compra por su código (el backend comprueba que un cliente solo vea las suyas)
   buscar(): void {
-    const usuario = this.usuarioService.obtenerUsuario();
-
-
-
-    if (!usuario) {
-      this.router.navigate(["/login"]);
-      return;
-    }
-
-
-
     this.error.set("");
     this.mensaje.set("");
     this.compra.set(null);
 
 
 
-    this.compraService.buscarPorCodigo(this.codigo, usuario.token).subscribe({
-      next: (respuesta) => {
-        this.compra.set(respuesta);
-      },
 
 
-      error: (error) => {
-        this.error.set(error.error?.message || "No se encontró la compra");
-      },
+    // El token lo añade el interceptor, ya no hace falta pasarlo
+    this.compraService.buscarPorCodigo(this.codigo.trim().toUpperCase()).subscribe({
+      next: (respuesta) => this.compra.set(respuesta),
+      error: (e: HttpErrorResponse) => this.error.set(mensajeError(e)),
     });
   }
 
 
 
 
-  cancelar(): void {
-    const usuario = this.usuarioService.obtenerUsuario();
-
-    if (!usuario || !this.compra()) {
-      return;
-    }
+  // ¿Puede este usuario cancelar? Lo decide su perfil
+  puedeCancelar(): boolean {
+    return this.usuarioService.perfil()?.puedeComprar() ?? false;
+  }
 
 
 
 
-    this.compraService.cancelarCompra(this.compra()!.codigo, usuario.token).subscribe({
+
+  cancelar(codigo: string): void {
+    this.compraService.cancelarCompra(codigo).subscribe({
       next: (respuesta) => {
         this.compra.set(respuesta);
         this.mensaje.set("La compra se ha cancelado correctamente");
       },
-
-
-      error: (error) => {
-        this.error.set(error.error?.message || "No se pudo cancelar la compra");
-      },
+      error: (e: HttpErrorResponse) => this.error.set(mensajeError(e)),
     });
   }
 }

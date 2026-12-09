@@ -1,0 +1,12 @@
+<article class="tarjeta">
+  <h3>Código: {{ compra().codigo }}</h3>
+  <p>Fecha de compra: {{ compra().fechaCompra | date: "dd/MM/yyyy HH:mm" }}</p>
+  <p>Sesión nº {{ compra().idSesion }} · {{ compra().numEntradas }} entrada(s)</p>
+  <p>Email: {{ compra().email }}</p>
+  <p>Total: {{ compra().precioTotal | number: "1.2-2" }} €</p>
+  <p>Estado: <strong [class]="'estado-' + compra().estado">{{ compra().estado }}</strong></p>
+
+  @if (puedeCancelar() && compra().estado === "CONFIRMADA") {
+    <button type="button" (click)="pedirCancelacion()">Cancelar compra</button>
+  }
+</article>

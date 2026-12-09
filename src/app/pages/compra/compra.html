@@ -1,53 +1,28 @@
 <h1>Consultar compra</h1>
 
 <form (ngSubmit)="buscar()">
-<!--  El ngSubmit se usa para ejecutar una función cuando se envía al formulario-->
-<!--  Cuando se pulsa el botón de buscar se ejecuta la función de "buscar()"-->
-
+  <!-- ngSubmit ejecuta buscar() al enviar el formulario -->
   <label for="codigo">Código de compra:</label>
-
-
   <input
     id="codigo"
     name="codigo"
-    [(ngModel)]="codigo" // (Para conectarlo al a la variable código del Modelo (compra.ts))
+    [(ngModel)]="codigo" // (Para conectarlo al a la variable "código" del Modelo (compra.ts))
     required
-    placeholder="Introduce tu código">
-
+    placeholder="Introduce el código">
   <button type="submit" [disabled]="!codigo">Buscar compra</button>
-
 </form>
 
 
-
 @if (error()) {
-  <p class="error">{{ error() }}</p>
+  <p class="error" role="alert">{{ error() }}</p>
 }
-
 
 
 @if (mensaje()) {
-  <p>{{ mensaje() }}</p>
+  <p class="ok" role="status">{{ mensaje() }}</p>
 }
 
+
 @if (compra(); as c) {
-
-  <article>
-    <h2>Datos de la compra</h2>
-
-
-    <p><strong>Código:</strong> {{ c.codigo }}</p>
-    <p><strong>Fecha:</strong> {{ c.fechaCompra }}</p>
-    <p><strong>Entradas:</strong> {{ c.numEntradas }}</p>
-    <p><strong>Correo:</strong> {{ c.email }}</p>
-    <p><strong>Precio total:</strong> {{ c.precioTotal }} €</p>
-    <p><strong>Estado:</strong> {{ c.estado }}</p>
-    <p><strong>ID de sesión:</strong> {{ c.idSesion }}</p>
-
-
-    @if (c.estado === "CONFIRMADA") {
-      <button (click)="cancelar()">Cancelar compra</button>
-    }
-
-  </article>
+  <app-compra-item [compra]="c" [puedeCancelar]="puedeCancelar()" (cancelar)="cancelar($event)" />
 }
