@@ -1,0 +1,96 @@
+<h1>Programación de sesiones</h1>
+
+<form [formGroup]="form" (ngSubmit)="programar()" class="formulario">
+  <label>
+    Película
+    <select formControlName="idPelicula">
+      <option [ngValue]="0">Elige una película</option>
+      @for (p of peliculas(); track p.id) {
+        <option [ngValue]="p.id">{{ p.titulo }}</option>
+      }
+    </select>
+  </label>
+
+
+  @if (form.controls.idPelicula.touched && form.controls.idPelicula.invalid) {
+    <small class="error">Elige una película</small>
+  }
+
+  <label>
+    Sala
+    <select formControlName="idSala">
+      <option [ngValue]="0">Elige una sala</option>
+
+      @for (s of salas(); track s.id) {
+        <option [ngValue]="s.id">Sala {{ s.numero }} ({{ s.capacidad }} butacas)</option>
+      }
+    </select>
+  </label>
+
+
+
+  @if (form.controls.idSala.touched && form.controls.idSala.invalid) {
+    <small class="error">Elige una sala</small>
+  }
+
+
+  <label>Precio base<input type="number" step="0.5" formControlName="precioBase"></label>
+
+
+  @if (form.controls.precioBase.touched && form.controls.precioBase.invalid) {
+    <small class="error">El precio debe ser mayor que 0</small>
+  }
+
+  <label>Fecha y hora de inicio<input type="datetime-local" formControlName="fechaHoraInicio"></label>
+
+
+
+  @if (form.controls.fechaHoraInicio.touched && form.controls.fechaHoraInicio.invalid) {
+    <small class="error">Indica la fecha y la hora</small>
+  }
+
+
+  <button type="submit">Programar sesión</button>
+
+</form>
+
+@if (mensaje()) {
+  <p class="ok" role="status">{{ mensaje() }}</p>
+}
+
+
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+
+
+<h2>Programación del día</h2>
+<label for="fecha-prog">Fecha:</label>
+<input
+  id="fecha-prog"
+  type="date"
+  [value]="fecha()"
+  (change)="cambiarFecha($any($event.target).value)"
+>
+
+<table>
+  <thead>
+    <tr><th>Hora</th><th>Película</th><th>Sala</th><th>Plazas libres</th><th>Precio</th></tr>
+  </thead>
+  <tbody>
+
+    @for (s of sesiones(); track s.id) {
+      <tr>
+        <td>{{ s.fechaHoraInicio | date: "HH:mm" }} - {{ s.fechaHoraFin | date: "HH:mm" }}</td>
+        <td>{{ s.pelicula.titulo }}</td>
+        <td>{{ s.sala.numero }}</td>
+        <td>{{ s.plazasDisponibles }}</td>
+        <td>{{ s.precio | number: "1.2-2" }} €</td>
+      </tr>
+    } @empty {
+      <tr><td colspan="5">No hay sesiones ese día.</td></tr>
+    }
+  </tbody>
+</table>
