@@ -17,10 +17,8 @@ export class App {
 
   protected readonly title = signal("Proyecto-Frontend-CineTown");
 
-
-  // Esto guarda los datos del usuario que ha iniciado sesión
-  usuario = this.usuarioService.usuario;
-
+  // El perfil (Cliente, Taquilla o Admin) de quien ha iniciado sesión, si no hay nadie es "null"
+  perfil = this.usuarioService.perfil;
 
   // Y esto cierra la sesión, y al cerrarla te lleve de vuelta la página principal ("/")
   cerrarSesion(): void {

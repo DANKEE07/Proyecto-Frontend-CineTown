@@ -1,0 +1,28 @@
+<h1>Mis compras</h1>
+
+
+
+@if (mensaje()) {
+  <p class="ok" role="status">{{ mensaje() }}</p>
+}
+
+
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+
+
+@if (cargando()) {
+  <p>Cargando tus compras...</p>
+
+} @else {
+  <p>Total gastado (solo compras confirmadas): <strong>{{ gastado() | number: "1.2-2" }} €</strong></p>
+
+  @for (c of compras(); track c.id) {
+    <app-compra-item [compra]="c" [puedeCancelar]="true" (cancelar)="cancelar($event)" />
+  } @empty {
+    <p>Todavía no has hecho ninguna compra. <a routerLink="/sesiones">Ver sesiones</a></p>
+  }
+}
