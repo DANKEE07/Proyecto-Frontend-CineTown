@@ -34,7 +34,7 @@ export class UsuarioService {
 
 
 
-
+  // Llama al modelo de DatosRegistro (usuario.ts) y espera recibir los datos del usuario desde el Servidor
   registro(datos: DatosRegistro): Observable<SesionUsuario> {
     return this.http.post<SesionUsuario>(`${this.url}/auth/registro`, datos).pipe(
       tap((usuario) => {
@@ -42,13 +42,15 @@ export class UsuarioService {
       }),
     );
   }
+  // this.url es la URL base de la API, /auth/registro es la ruta que se encarga del registro en el servidor
+  // datos es la información que se envía al servidor y SesionUsuario el tipo de respuesta que tiene que recibir
 
 
 
 
 
   obtenerUsuario(): SesionUsuario | null {
-    const datos = localStorage.getItem('usuario');
+    const datos = localStorage.getItem("usuario");
     return datos ? JSON.parse(datos) : null;
 
     // Con el "const datos..." busco en el navegador si tenemos guardados los datos del usuario

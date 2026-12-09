@@ -23,6 +23,9 @@ export class CompraPage {
   compra = signal<Compra | null>(null);
   error = signal("");
   mensaje = signal("");
+  // Con el error y el mensaje, los voy dejando vacíos para tener ya creada las variables y que estén limpias
+  // (si por ejemplo estuvieran más abajo, serviría para limpiar un mensaje de error anterior)
+  // No lo había comentado en ningún archivo, y lo estoy usando bastante ya que es bastante útil
 
 
 
