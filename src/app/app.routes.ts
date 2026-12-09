@@ -22,10 +22,10 @@ export const routes: Routes = [
   // Solo cliente
   { path: "mis-compras", component: MisCompras, canActivate: [rolGuard("CLIENTE")] },
 
-  // Solo personal (taquilla y administración)
+  // Solo taquilla y admin
   { path: "compras", component: Compras, canActivate: [rolGuard("ADMIN", "TAQUILLA")] },
 
-  // Solo administración
+  // Solo admin
   { path: "admin/peliculas", component: AdminPeliculas, canActivate: [rolGuard("ADMIN")] },
 
   { path: "**", redirectTo: "" }, // Cualquier ruta que esté mal devuelve a la cartelera
