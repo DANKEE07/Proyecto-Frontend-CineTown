@@ -24,3 +24,27 @@ export interface Sesion {
   precioBase: number;
   precio: number;
 }
+
+// SalaDTO (GET /salas)
+export interface Sala {
+  id: number;
+  numero: number;
+  capacidad: number;
+}
+
+// CrearSesionDTO (POST /sesiones)
+export interface CrearSesion {
+  precioBase: number;
+  fechaHoraInicio: string; // "2026-12-20T18:00:00"
+  idSala: number;
+  idPelicula: number;
+}
+
+// OcupacionDTO (GET /informes/ocupacion)
+export interface Ocupacion {
+  idSesion: number;
+  pelicula: string;
+  sala: number;
+  entradasVendidas: number;
+  ocupacion: number; // porcentaje 0-100
+}

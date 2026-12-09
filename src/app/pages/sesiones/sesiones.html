@@ -1,51 +1,64 @@
 <h1>Sesiones disponibles</h1>
 
 <label for="fecha">Selecciona una fecha:</label>
-
-<!-- Para meter la fecha -->
 <input
   id="fecha"
   type="date"
   [value]="fecha()"
   (change)="fecha.set($any($event.target).value)"
 >
-
-
 <button (click)="buscar()">Buscar sesiones</button>
 
 
-@if (cargando()) {
-  <p>Cargando sesiones</p>
+@if (ultimaActualizacion(); as hora) {
+  <p><small>Se actualiza solo cada 10 segundos · Última actualización: {{ hora | date: "HH:mm:ss" }}</small></p>
+}
 
+
+@if (mensajeCompra()) {
+  <p class="ok" role="status">{{ mensajeCompra() }}</p>
+}
+
+
+@if (errorCompra()) {
+  <p class="error" role="alert">{{ errorCompra() }}</p>
+}
+
+
+@if (cargando()) {
+  <p>Cargando sesiones...</p>
 
 } @else if (error()) {
-  <p>{{ error() }}</p>
+  <p class="error" role="alert">{{ error() }}</p>
 
 } @else {
 
   @for (s of sesiones(); track s.id) {
-
-    <article>
+    <article class="tarjeta">
       <h2>{{ s.pelicula.titulo }}</h2>
-
       <p>Sala: {{ s.sala.numero }}</p>
-      <p>Inicio: {{ s.fechaHoraInicio }}</p>
-      <p>Fin: {{ s.fechaHoraFin }}</p>
-      <p>Plazas disponibles: {{ s.plazasDisponibles }}</p>
-      <p>Precio: {{ s.precio }} €</p>
+      <p>Inicio: {{ s.fechaHoraInicio | date: "dd/MM/yyyy HH:mm" }} · Fin: {{ s.fechaHoraFin | date: "HH:mm" }}</p>
+      <p>Plazas disponibles: <strong>{{ s.plazasDisponibles }}</strong></p>
+      <p>Precio: {{ s.precio | number: "1.2-2" }} €</p>
 
+      <!-- El botón de comprar depende del perfil, el administrador no vende -->
+      @if (!usuario()) {
+        <a routerLink="/login">Inicia sesión para comprar</a>
 
-      <button (click)="sesionSeleccionada.set(s.id)">
-        Comprar entradas
-      </button>
+      } @else if (perfil()?.puedeComprar()) {
+        @if (s.plazasDisponibles === 0) {
+          <p class="error">Sesión completa</p>
+
+        } @else {
+          <button (click)="sesionSeleccionada.set(s.id)">Comprar entradas</button>
+        }
+      }
 
       @if (sesionSeleccionada() === s.id) {
-
         <form (ngSubmit)="comprar(s)">
-
-
-          <label>Número de entradas:</label>
+          <label for="num-{{ s.id }}">Número de entradas (máx. 10):</label>
           <input
+            id="num-{{ s.id }}"
             type="number"
             name="numEntradas"
             [(ngModel)]="numEntradas"
@@ -54,52 +67,24 @@
             required
           >
 
-
-          <label>Correo electrónico:</label>
+          <label for="email-{{ s.id }}">Correo electrónico:</label>
           <input
+            id="email-{{ s.id }}"
             type="email"
             name="email"
             [(ngModel)]="email"
             required
           >
 
+          <p>{{ nombreTarifa(s) }} · Total estimado: <strong>{{ totalEstimado(s) | number: "1.2-2" }} €</strong></p>
 
-          <button
-            type="submit"
-            [disabled]="!email || numEntradas < 1 || numEntradas > 10">
-            Confirmar compra
-          </button>
-
-
-          <button
-            type="button"
-            (click)="sesionSeleccionada.set(null)">
-            Cancelar
-          </button>
-
-
+          <button type="submit" [disabled]="!email || numEntradas < 1 || numEntradas > 10">Confirmar compra</button>
+          <button type="button" (click)="sesionSeleccionada.set(null)">Cancelar</button>
         </form>
       }
-
-
     </article>
-
 
   } @empty {
     <p>No hay sesiones disponibles para esta fecha.</p>
   }
-
-
-}
-
-
-
-@if (mensajeCompra()) {
-  <p>{{ mensajeCompra() }}</p>
-}
-
-
-
-@if (errorCompra()) {
-  <p class="error">{{ errorCompra() }}</p>
 }
