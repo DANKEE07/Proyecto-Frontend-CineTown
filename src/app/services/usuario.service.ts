@@ -42,8 +42,6 @@ export class UsuarioService {
       }),
     );
   }
-  // this.url es la URL base de la API, /auth/registro es la ruta que se encarga del registro en el servidor
-  // datos es la información que se envía al servidor y SesionUsuario el tipo de respuesta que tiene que recibir
 
 
 
