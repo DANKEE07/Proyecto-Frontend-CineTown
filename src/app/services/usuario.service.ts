@@ -1,5 +1,5 @@
 
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -17,12 +17,18 @@ export class UsuarioService {
   private url = environment.apiUrl;
 
 
+  // He guardado el usuario en un signal para que se actualice automáticamente
+  usuario = signal<SesionUsuario | null>(this.obtenerUsuario());
+
+
 
 
   login(datos: DatosLogin): Observable<SesionUsuario> {
     return this.http.post<SesionUsuario>(`${this.url}/auth/login`, datos).pipe(
       tap((usuario) => {
         localStorage.setItem("usuario", JSON.stringify(usuario));
+        this.usuario.set(usuario); // (He añadido esto en todos para que llame al signal de arriba y se actualice)
+
         // Con el .pipe le puedo añadido una operación a lo que recibo del servidor (la operación sería hacer el login)
         // con el .tap hace que cuando recibimos una respuesta CORRECTA del servidor, pueda hacer algo con ella
         // (para no pasar a guardar los datos si están mal)
@@ -39,6 +45,7 @@ export class UsuarioService {
     return this.http.post<SesionUsuario>(`${this.url}/auth/registro`, datos).pipe(
       tap((usuario) => {
         localStorage.setItem("usuario", JSON.stringify(usuario));
+        this.usuario.set(usuario);
       }),
     );
   }
@@ -62,6 +69,7 @@ export class UsuarioService {
 
   cerrarSesion(): void {
     localStorage.removeItem("usuario");
+    this.usuario.set(null);
   }
   // Este simplemente elimina el usuario, así que cierra sesión
 }

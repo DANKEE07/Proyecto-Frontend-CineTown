@@ -4,14 +4,13 @@
   <a routerLink="/sesiones">Sesiones</a>
   <a routerLink="/compra">Consultar compra</a>
 
-  @if (usuario) {
-    <span>Hola, {{ usuario.username }}</span>
+  @if (usuario(); as u) {
+    <span>Hola, {{ u.username }}</span>
     <button (click)="cerrarSesion()">Cerrar sesión</button>
 
   } @else {
     <a routerLink="/login">Login / Registro</a>
   }
-
 </nav>
 
 <hr>

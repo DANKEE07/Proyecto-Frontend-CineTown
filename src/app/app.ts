@@ -19,13 +19,12 @@ export class App {
 
 
   // Esto guarda los datos del usuario que ha iniciado sesión
-  usuario = this.usuarioService.obtenerUsuario();
+  usuario = this.usuarioService.usuario;
 
 
   // Y esto cierra la sesión, y al cerrarla te lleve de vuelta la página principal ("/")
   cerrarSesion(): void {
     this.usuarioService.cerrarSesion();
-    this.usuario = null;
     this.router.navigate(["/"]);
   }
 }
