@@ -34,6 +34,26 @@ export interface Pelicula {
 
 
 
+// CrearPeliculaDTO: se usa para el alta (POST) y para la modificación (PUT)
+export interface CrearPelicula {
+  anio: number;
+  titulo: string;
+  clasificacion: string;
+  duracion: number;
+  sinopsis: string;
+  generos: number[]; // ids de los géneros
+}
+
+
+
+// RecaudacionDTO (si la película no tiene ventas, el backend puede devolver los campos a null)
+export interface Recaudacion {
+  entradasVendidas: number | null;
+  recaudacionTotal: number | null;
+}
+
+
+
 // Respuesta paginada de Spring (solo los campos que uso)
 export interface Pagina<T> {
   content: T[];
@@ -44,9 +64,7 @@ export interface Pagina<T> {
 
 
 
-
-
-// Filtros del listado (Todos son opcionales)
+// Filtros del listado (todos son opcionales)
 export interface FiltrosPelicula {
   titulo?: string;
   genero?: string; // el backend filtra por el NOMBRE del género

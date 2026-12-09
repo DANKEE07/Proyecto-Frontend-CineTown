@@ -1,0 +1,179 @@
+<h1>Administración de películas</h1>
+
+
+
+<h2>{{ editando() ? "Editar: " + editando()!.titulo : "Nueva película" }}</h2>
+
+
+
+<form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
+  <label>
+    Título
+    <input formControlName="titulo">
+  </label>
+
+  @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+    <small class="error">El título es obligatorio</small>
+  }
+
+
+
+
+
+  <label>
+    Año
+    <input type="number" formControlName="anio">
+  </label>
+
+  @if (form.controls.anio.touched && form.controls.anio.invalid) {
+    <small class="error">Año entre 1888 y 2100</small>
+  }
+
+
+
+
+
+
+  <label>
+    Clasificación
+    <select formControlName="clasificacion">
+
+      @for (c of clasificaciones; track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+  </label>
+
+
+
+
+
+
+  <label>
+    Duración (minutos)
+    <input type="number" formControlName="duracion">
+  </label>
+
+  @if (form.controls.duracion.touched && form.controls.duracion.invalid) {
+    <small class="error">La duración debe estar entre 1 y 300 minutos</small>
+  }
+
+
+
+
+
+  <label>
+    Sinopsis
+    <textarea formControlName="sinopsis" rows="3"></textarea>
+  </label>
+
+  @if (form.controls.sinopsis.touched && form.controls.sinopsis.invalid) {
+    <small class="error">La sinopsis es obligatoria (máximo 255 caracteres)</small>
+  }
+
+
+
+
+
+
+  <fieldset>
+    <legend>Géneros</legend>
+
+
+    @for (g of generos(); track g.id) {
+      <label class="opcion">
+        <input
+          type="checkbox"
+          [checked]="generosElegidos().includes(g.id)"
+          (change)="alternarGenero(g.id)"
+        >
+        {{ g.nombre }}
+      </label>
+    }
+  </fieldset>
+
+
+
+  <div>
+    <button type="submit">{{ editando() ? "Guardar cambios" : "Crear película" }}</button>
+    @if (editando()) {
+      <button type="button" (click)="limpiarFormulario()">Cancelar edición</button>
+    }
+  </div>
+</form>
+
+
+
+
+@if (mensaje()) {
+  <p class="ok" role="status">{{ mensaje() }}</p>
+}
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+
+
+
+
+<h2>Películas</h2>
+@if (cargando()) {
+  <p>Cargando películas...</p>
+} @else {
+  <table>
+    <thead>
+      <tr>
+        <th>Título</th>
+        <th>Año</th>
+        <th>Duración</th>
+        <th>Edad</th>
+        <th>Estado</th>
+        <th>Recaudación</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+
+
+
+      @for (p of peliculas(); track p.id) {
+        <tr>
+          <td>{{ p.titulo }}</td>
+          <td>{{ p.anio }}</td>
+          <td>{{ formatearDuracion(p.duracion) }}</td>
+          <td>{{ p.clasificacion }}</td>
+          <td>{{ p.activo ? "En cartelera" : "Retirada" }}</td>
+          <td>
+
+
+
+            @if (recaudaciones()[p.id]; as r) {
+              {{ r.entradasVendidas ?? 0 }} entradas · {{ r.recaudacionTotal ?? 0 }} €
+
+
+
+            } @else {
+              <button type="button" (click)="verRecaudacion(p)">Ver</button>
+            }
+
+
+
+          </td>
+          <td>
+            <button type="button" (click)="editar(p)">Editar</button>
+            <button type="button" (click)="alternarCartelera(p)">
+              {{ p.activo ? "Retirar" : "Poner en cartelera" }}
+            </button>
+          </td>
+        </tr>
+
+
+
+
+      } @empty {
+        <tr><td colspan="7">No hay películas.</td></tr>
+      }
+    </tbody>
+  </table>
+}
