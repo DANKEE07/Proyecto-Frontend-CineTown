@@ -10,10 +10,12 @@ import { AdminPeliculas } from './pages/admin-peliculas/admin-peliculas';
 import { authGuard, rolGuard } from './guards/rol.guard';
 import { AdminSesiones } from './pages/admin-sesiones/admin-sesiones';
 import { AdminInformes } from './pages/admin-informes/admin-informes';
+import { Inicio } from './pages/inicio/inicio';
 
 export const routes: Routes = [
   // Públicas
-  { path: "", component: Cartelera },
+  { path: "", component: Inicio },
+  { path: "cartelera", component: Cartelera },
   { path: "pelicula/:id", component: DetallePelicula },
   { path: "sesiones", component: Sesiones },
   { path: "login", component: Login },
