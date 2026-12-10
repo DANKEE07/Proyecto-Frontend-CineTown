@@ -1,42 +1,53 @@
+<section class="auth">
+  <!-- Panel decorativo de la izquierda -->
+  <div class="visual" aria-hidden="true">
+    <p class="etiqueta">CINETOWN / CLUB DE CINE</p>
+    <h2>Que empiece<br>la película.</h2>
+    <p>Tu próxima historia te espera en Cinetown.</p>
+  </div>
 
-<h1>{{ esRegistro() ? "Crear cuenta" : "Iniciar sesión" }}</h1>
 
-<form (ngSubmit)="enviar()">
 
-  <label for="username">Usuario</label>
-  <input
-    id="username"
-    name="username"
-    [(ngModel)]="username"
-    required
-  >
+  <div class="formulario-auth">
+    <p class="etiqueta">{{ esRegistro() ? "NUEVA CUENTA" : "TU CUENTA" }}</p>
+    <h1>{{ esRegistro() ? "Registrarse" : "Iniciar sesión" }}</h1>
+    <p class="subtitulo">
+      {{ esRegistro() ? "Crea tu cuenta con un nombre de usuario y una contraseña." : "Accede a tu cuenta para consultar tus entradas." }}
+    </p>
 
-  <label for="password">Contraseña</label>
-  <input
-    id="password"
-    name="password"
-    type="password"
-    [(ngModel)]="password"
-    required
-  >
 
-  @if (esRegistro() && password.length < 6) {
-    <p>La contraseña debe tener al menos 6 caracteres.</p>
-  }
 
-  @if (error()) {
-    <p class="error">{{ error() }}</p>
-  }
+    <form (ngSubmit)="enviar()">
+      <label for="username">Nombre de usuario</label>
+      <input id="username" name="username" [(ngModel)]="username" required placeholder="Introduce tu nombre de usuario">
 
-  <button type="submit" [disabled]="!username || !password || (esRegistro() && password.length < 6)">
-    {{ esRegistro() ? "Registrarse" : "Entrar" }}
-  </button>
+      <label for="password">Contraseña</label>
+      <input id="password" name="password" type="password" [(ngModel)]="password" required placeholder="Introduce tu contraseña">
 
-</form>
 
-<p>
-  {{ esRegistro() ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?" }}
-  <button type="button" (click)="cambiarFormulario()">
-    {{ esRegistro() ? "Inicia sesión" : "Regístrate" }}
-  </button>
-</p>
+
+      @if (esRegistro() && password.length < 6) {
+        <p class="aviso">La contraseña debe tener al menos 6 caracteres.</p>
+      }
+
+
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+
+
+      <button type="submit" [disabled]="!username || !password || (esRegistro() && password.length < 6)">
+        {{ esRegistro() ? "Crear cuenta" : "Entrar" }}
+      </button>
+    </form>
+
+    <p class="cambio">
+      {{ esRegistro() ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?" }}
+      <button type="button" class="enlace" (click)="cambiarFormulario()">
+        {{ esRegistro() ? "Inicia sesión" : "Regístrate" }}
+      </button>
+    </p>
+  </div>
+</section>

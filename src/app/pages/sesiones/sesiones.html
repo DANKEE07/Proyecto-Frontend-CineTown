@@ -1,18 +1,36 @@
-<h1>Sesiones disponibles</h1>
-
-<label for="fecha">Selecciona una fecha:</label>
-<input
-  id="fecha"
-  type="date"
-  [value]="fecha()"
-  (change)="fecha.set($any($event.target).value)"
->
-<button (click)="buscar()">Buscar sesiones</button>
+<header class="cabecera">
+  <p class="etiqueta">PLANIFICA TU VISITA</p>
+  <h1>Sesiones</h1>
+  <p class="subtitulo">Elige un día y encuentra la hora que mejor te venga.</p>
+</header>
 
 
-@if (ultimaActualizacion(); as hora) {
-  <p><small>Se actualiza solo cada 10 segundos · Última actualización: {{ hora | date: "HH:mm:ss" }}</small></p>
-}
+<!-- Botones de los próximos 7 días -->
+<div class="dias" role="tablist" aria-label="Días">
+  @for (d of dias; track d.iso) {
+    <button
+      type="button"
+      role="tab"
+      class="dia"
+      [class.activo]="d.iso === fecha()"
+      [attr.aria-selected]="d.iso === fecha()"
+      (click)="elegirDia(d.iso)"
+    >
+      <small>{{ d.semana }}</small>
+      <strong>{{ d.numero }} {{ d.mes }}</strong>
+    </button>
+  }
+</div>
+
+
+<div class="titulo-dia">
+  <h2>{{ fecha() | date: "EEEE, d 'de' MMMM" }}</h2>
+  @if (ultimaActualizacion(); as hora) {
+    <small>Se actualiza solo · Última actualización {{ hora | date: 'HH:mm:ss' }}</small>
+  }
+</div>
+
+
 
 
 @if (mensajeCompra()) {
@@ -20,7 +38,7 @@
 }
 
 
-@if (errorCompra()) {
+@if (errorCompra() && !seleccionada()) {
   <p class="error" role="alert">{{ errorCompra() }}</p>
 }
 
@@ -32,59 +50,95 @@
   <p class="error" role="alert">{{ error() }}</p>
 
 } @else {
+  <div class="lista">
 
-  @for (s of sesiones(); track s.id) {
-    <article class="tarjeta">
-      <h2>{{ s.pelicula.titulo }}</h2>
-      <p>Sala: {{ s.sala.numero }}</p>
-      <p>Inicio: {{ s.fechaHoraInicio | date: "dd/MM/yyyy HH:mm" }} · Fin: {{ s.fechaHoraFin | date: "HH:mm" }}</p>
-      <p>Plazas disponibles: <strong>{{ s.plazasDisponibles }}</strong></p>
-      <p>Precio: {{ s.precio | number: "1.2-2" }} €</p>
+    @for (g of grupos(); track g.pelicula.id) {
+      <article class="fila-pelicula">
+        <img class="mini" [src]="imagen(g.pelicula.titulo)" [alt]="'Cartel de ' + g.pelicula.titulo">
+        <h3>{{ g.pelicula.titulo }}</h3>
+        <div class="horas">
 
-      <!-- El botón de comprar depende del perfil, el administrador no vende -->
-      @if (!usuario()) {
-        <a routerLink="/login">Inicia sesión para comprar</a>
+          @for (s of g.sesiones; track s.id) {
+            <button
+              type="button"
+              class="hora"
+              [class.activa]="s.id === idSeleccionada()"
+              [disabled]="haEmpezado(s) || s.plazasDisponibles === 0"
+              [attr.aria-label]="'Sesión de las ' + (s.fechaHoraInicio | date: 'HH:mm') + ', sala ' + s.sala.numero + ', ' + s.plazasDisponibles + ' plazas libres'"
+              (click)="elegirSesion(s)"
+            >
+              <strong>{{ s.fechaHoraInicio | date: 'HH:mm' }}</strong>
+              <small>{{ s.plazasDisponibles === 0 ? 'COMPLETA' : 'SALA ' + s.sala.numero }}</small>
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <p>No hay sesiones disponibles para este día.</p>
+    }
+  </div>
+}
 
-      } @else if (perfil()?.puedeComprar()) {
-        @if (s.plazasDisponibles === 0) {
-          <p class="error">Sesión completa</p>
 
-        } @else {
-          <button (click)="sesionSeleccionada.set(s.id)">Comprar entradas</button>
-        }
+
+
+<!-- Panel de compra: mapa de asientos de la sesión elegida -->
+
+@if (seleccionada(); as s) {
+  <section class="compra" aria-label="Elegir asientos">
+    <div class="compra-cabecera">
+      <div>
+        <p class="etiqueta">ELIGE TUS ASIENTOS</p>
+        <h2>{{ s.pelicula.titulo }}</h2>
+        <p class="subtitulo">
+          {{ s.fechaHoraInicio | date: "EEEE d 'de' MMMM, HH:mm" }} · Sala {{ s.sala.numero }} ·
+          {{ s.plazasDisponibles }} plazas libres
+        </p>
+      </div>
+      <button type="button" class="secundario" (click)="cerrarCompra()">Cerrar</button>
+    </div>
+
+
+
+    @if (asientos(); as a) {
+      <app-mapa-asientos
+        [capacidad]="a.capacidad"
+        [ocupados]="a.ocupados"
+        [seleccionados]="elegidos()"
+        (alternar)="alternarAsiento($event)"
+      />
+      <p class="en-vivo"><small>El mapa se actualiza solo: verás al momento los asientos que ocupen otras
+        personas.</small></p>
+    } @else {
+      <p>Cargando asientos...</p>
+    }
+
+
+    @if (aviso()) {
+      <p class="aviso" role="status">{{ aviso() }}</p>
+    }
+
+
+
+    <form class="resumen" (ngSubmit)="comprar()">
+      <p>
+        Asientos:
+        <strong>{{ elegidos().length === 0 ? "ninguno" : etiquetas() }}</strong>
+      </p>
+      <label for="email">Correo electrónico</label>
+      <input id="email" name="email" type="email" [(ngModel)]="email" required placeholder="tu@correo.es">
+
+      <p>
+        {{ tarifa()?.nombre }} · Total:
+        <strong>{{ total() | number: "1.2-2" }} €</strong>
+      </p>
+
+
+      @if (errorCompra()) {
+        <p class="error" role="alert">{{ errorCompra() }}</p>
       }
 
-      @if (sesionSeleccionada() === s.id) {
-        <form (ngSubmit)="comprar(s)">
-          <label for="num-{{ s.id }}">Número de entradas (máx. 10):</label>
-          <input
-            id="num-{{ s.id }}"
-            type="number"
-            name="numEntradas"
-            [(ngModel)]="numEntradas"
-            min="1"
-            max="10"
-            required
-          >
-
-          <label for="email-{{ s.id }}">Correo electrónico:</label>
-          <input
-            id="email-{{ s.id }}"
-            type="email"
-            name="email"
-            [(ngModel)]="email"
-            required
-          >
-
-          <p>{{ nombreTarifa(s) }} · Total estimado: <strong>{{ totalEstimado(s) | number: "1.2-2" }} €</strong></p>
-
-          <button type="submit" [disabled]="!email || numEntradas < 1 || numEntradas > 10">Confirmar compra</button>
-          <button type="button" (click)="sesionSeleccionada.set(null)">Cancelar</button>
-        </form>
-      }
-    </article>
-
-  } @empty {
-    <p>No hay sesiones disponibles para esta fecha.</p>
-  }
+      <button type="submit" [disabled]="elegidos().length === 0 || !email">Confirmar compra</button>
+    </form>
+  </section>
 }

@@ -7,6 +7,7 @@ import { SesionService } from '../../services/sesion.service';
 import { Pelicula } from '../../models/pelicula';
 import { Sesion } from '../../models/sesion';
 import { formatearDuracion } from '../../utils/formato';
+import { imagenPelicula } from '../../utils/imagenes';
 
 @Component({
   selector: 'app-detalle-pelicula',
@@ -16,12 +17,9 @@ import { formatearDuracion } from '../../utils/formato';
 })
 
 
-
-
 export class DetallePelicula implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-
 
 
   private peliculaService = inject(PeliculaService);
@@ -43,7 +41,7 @@ export class DetallePelicula implements OnInit {
 
 
   formatearDuracion = formatearDuracion;
-
+  imagen = imagenPelicula;
 
 
   ngOnInit(): void {
@@ -57,11 +55,9 @@ export class DetallePelicula implements OnInit {
         this.pelicula.set(respuesta);
         this.cargando.set(false);
 
-
         // Cuando ya tenemos la película, hago que busque sus sesiones
         this.buscarSesiones(id);
       },
-
 
       error: () => {
         this.error.set("No se pudo encontrar la película");
@@ -76,8 +72,6 @@ export class DetallePelicula implements OnInit {
     this.cargandoSesiones.set(true);
     this.errorSesiones.set("");
 
-
-
     // Llamo al servicio listar (sesion.service) y le dígo que use como parámetro el id
     // y después el subscribe (esperando la respuesta de la petición que se ha hecho)
     this.sesionService.listar(this.fecha(), id).subscribe({
@@ -89,7 +83,7 @@ export class DetallePelicula implements OnInit {
 
 
       error: () => {
-        this.errorSesiones.set("No se pudieron cargar las sesiones");
+        this.errorSesiones.set("No han podido cargar las sesiones");
         this.cargandoSesiones.set(false);
       },
     });

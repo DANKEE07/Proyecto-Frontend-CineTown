@@ -1,8 +1,92 @@
-h1, h2, h3 {
-  margin-bottom: 10px;
+.detalle {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 32px;
+  align-items: start;
 }
 
 
-p {
-  margin-bottom: 8px;
+.cartel {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+}
+
+
+.meta {
+  color: var(--suave);
+}
+
+
+.generos {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+
+.genero {
+  background: var(--superficie-2);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 12px;
+}
+
+
+.sesiones {
+  margin-top: 36px;
+  padding: 20px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+}
+
+
+.sesiones label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--suave);
+  font-size: 14px;
+}
+
+
+.horas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+
+.hora {
+  display: flex;
+  flex-direction: column;
+  background: var(--superficie-2);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+
+.hora strong {
+  color: var(--acento);
+  font-size: 18px;
+}
+
+
+.hora small {
+  color: var(--suave);
+}
+
+
+@media (max-width: 700px) {
+  .detalle {
+    grid-template-columns: 1fr;
+  }
+
+  .cartel {
+    max-width: 260px;
+  }
 }

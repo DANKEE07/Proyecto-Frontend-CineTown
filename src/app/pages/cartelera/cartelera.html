@@ -1,21 +1,29 @@
-<h1>Cartelera</h1>
+
+<header class="cabecera">
+  <p class="etiqueta">GUÍA DE PELÍCULAS</p>
+  <h1>Cartelera</h1>
+  <p class="subtitulo">Encuentra tu próxima película. Elige una historia y hazle sitio en tu agenda.</p>
+</header>
+
+
+
+
+<!-- Botones de género: el activo se marca comparando con el filtro actual -->
+<div class="chips" role="group" aria-label="Filtrar por género">
+  <button type="button" class="chip" [class.activo]="!filtros.genero" (click)="elegirGenero('')">Todas</button>
+  @for (g of generos(); track g.id) {
+    <button type="button" class="chip" [class.activo]="filtros.genero === g.nombre" (click)="elegirGenero(g.nombre)">
+      {{ g.nombre }}
+    </button>
+  }
+</div>
+
 
 <!-- Los filtros se ejecutan con el botón o al pulsar Intro -->
 
 
-
 <form class="filtros" (ngSubmit)="buscar()">
   <input name="titulo" [(ngModel)]="filtros.titulo" placeholder="Buscar por título" aria-label="Título">
-
-
-  <select name="genero" [(ngModel)]="filtros.genero" aria-label="Género">
-    <option value="">Todos los géneros</option>
-    @for (g of generos(); track g.id) {
-      <option [value]="g.nombre">{{ g.nombre }} ({{ g.numeroPeliculasEnCartelera }})</option>
-    }
-  </select>
-
-
 
 
 
@@ -28,8 +36,10 @@
 
 
 
+
   <button type="submit">Filtrar</button>
 </form>
+
 
 
 
@@ -38,22 +48,25 @@
   <p>Cargando películas...</p>
 
 
+
 } @else if (error()) {
-  <p class="error">{{ error() }}</p>
-
-
+  <p class="error" role="alert">{{ error() }}</p>
 } @else {
+  <p class="contador">{{ totalPeliculas() }} películas activas</p>
+
+
   <div class="lista">
 
 
     @for (p of peliculas(); track p.id) {
-      <article class="tarjeta">
-        <h2>{{ p.titulo }}</h2>
-        <p>{{ p.anio }} · {{ formatearDuracion(p.duracion) }} · {{ p.clasificacion }}</p>
-        <p>{{ p.sinopsis }}</p>
-      </article>
-
-
+      <a class="poster" [routerLink]="['/pelicula', p.id]">
+        <img [src]="imagen(p.titulo)" [alt]="'Cartel de ' + p.titulo" loading="lazy">
+        <div class="info">
+          <h2>{{ p.titulo }}</h2>
+          <p class="meta">{{ p.generos[0]?.nombre }} · {{ p.anio }} · {{ formatearDuracion(p.duracion) }} · {{ p.clasificacion }}</p>
+          <span class="enlace">Consultar sesiones →</span>
+        </div>
+      </a>
     } @empty {
       <p>No hay películas con esos filtros.</p>
     }
@@ -62,7 +75,7 @@
   </div>
 
   @if (totalPaginas() > 1) {
-    <nav class="paginas">
+    <nav class="paginas" aria-label="Paginación">
       <button (click)="cambiarPagina(-1)" [disabled]="pagina() === 0">Anterior</button>
       <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
       <button (click)="cambiarPagina(1)" [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>

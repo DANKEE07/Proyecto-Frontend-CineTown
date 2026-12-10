@@ -1,10 +1,220 @@
-article {
-  border: 1px solid #ccc;
-  padding: 15px;
-  margin-bottom: 15px;
+.cabecera {
+  margin-bottom: 20px;
 }
 
 
-button {
-  margin-left: 10px;
+.etiqueta {
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: var(--acento);
+  margin: 0 0 6px;
+}
+
+
+.subtitulo {
+  color: var(--suave);
+  margin: 4px 0 0;
+}
+
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+
+.dia small {
+  color: var(--suave);
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+
+.dia.activo {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--acento-texto);
+}
+
+
+.dia.activo small {
+  color: var(--acento-texto);
+}
+
+
+.titulo-dia {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+
+.titulo-dia h2 {
+  margin: 0;
+  text-transform: capitalize;
+}
+
+
+.titulo-dia small {
+  color: var(--suave);
+}
+
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+
+.fila-pelicula {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+
+
+.fila-pelicula h3 {
+  margin: 0;
+  font-size: 15px;
+  text-transform: uppercase;
+}
+
+
+.mini {
+  width: 48px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+
+.horas {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+
+.hora {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  padding: 6px 10px;
+  background: var(--superficie-2);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+
+
+.hora strong {
+  color: var(--acento);
+}
+
+
+.hora small {
+  font-size: 9px;
+  color: var(--suave);
+  letter-spacing: .08em;
+}
+
+
+.hora:hover:not(:disabled), .hora.activa {
+  border-color: var(--acento);
+  background: rgba(77, 163, 255, .15);
+}
+
+
+.hora:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+
+.compra {
+  margin-top: 28px;
+  padding: 24px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+}
+
+
+.compra-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+
+.compra-cabecera h2 {
+  margin: 0;
+  text-transform: uppercase;
+}
+
+
+.en-vivo {
+  text-align: center;
+  color: var(--suave);
+}
+
+
+.aviso {
+  background: rgba(255, 193, 7, .12);
+  border: 1px solid #b8860b;
+  color: #ffd166;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+
+.resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+  margin: 16px auto 0;
+}
+
+
+@media (max-width: 700px) {
+  .dias {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+
+  .fila-pelicula {
+    grid-template-columns: 48px 1fr;
+  }
+
+
+  .horas {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
 }

@@ -1,14 +1,14 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { PeliculaService } from '../../services/pelicula.service';
 import { FiltrosPelicula, GeneroCartelera, Pelicula } from '../../models/pelicula';
 import { formatearDuracion } from '../../utils/formato';
-
-
+import { imagenPelicula } from '../../utils/imagenes';
 
 @Component({
   selector: 'app-cartelera',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './cartelera.html',
   styleUrl: './cartelera.css',
 })
@@ -27,6 +27,7 @@ export class Cartelera implements OnInit {
   generos = signal<GeneroCartelera[]>([]);
   pagina = signal(0);
   totalPaginas = signal(0);
+  totalPeliculas = signal(0);
   cargando = signal(false);
   error = signal("");
   // (Lo hago con signal porque es una variable que cuando cambia se actualiza la pantalla)
@@ -43,6 +44,8 @@ export class Cartelera implements OnInit {
 
   // Para poder llamar a la función de "formato.ts" que hice anteriormente
   formatearDuracion = formatearDuracion;
+  // Para mostrar la foto de cada película según su título
+  imagen = imagenPelicula;
 
 
 
@@ -60,14 +63,12 @@ export class Cartelera implements OnInit {
     this.cargando.set(true);
     this.error.set("");
 
-
-
-
     // La petición no se lanza hasta que se hace subscribe()
     this.peliculaService.listar(this.filtros, this.pagina()).subscribe({
       next: (respuesta) => {
         this.peliculas.set(respuesta.content);
         this.totalPaginas.set(respuesta.totalPages);
+        this.totalPeliculas.set(respuesta.totalElements);
         this.cargando.set(false);
       },
       error: () => {
@@ -87,8 +88,11 @@ export class Cartelera implements OnInit {
     });
   }
 
-
-
+  // Se pulsa uno de los botones de género (el vacío es "Todas")
+  elegirGenero(nombre: string): void {
+    this.filtros.genero = nombre;
+    this.buscar();
+  }
 
   // Al filtrar vuelva a la primera página
   buscar(): void {
