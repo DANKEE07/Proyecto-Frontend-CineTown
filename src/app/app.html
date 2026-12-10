@@ -1,17 +1,40 @@
-<nav>
-  @if (perfil(); as p) {
-<!--     El menú lo decide el perfil, cada rol ve solo sus opciones (polimorfismo) -->
-    @for (opcion of p.opcionesMenu(); track opcion.ruta) {
-      <a [routerLink]="opcion.ruta">{{ opcion.texto }}</a>
-    }
-    <span>Hola, {{ p.username }} ({{ p.rol }})</span>
-    <button (click)="cerrarSesion()">Cerrar sesión</button>
-  } @else {
-<!--      Uso routerLink para que me lleve a la ruta de las páginas que creé anteriormente -->
-    <a routerLink="/">Cartelera</a>
-    <a routerLink="/sesiones">Sesiones</a>
-    <a routerLink="/login">Login / Registro</a>
-  }
-</nav>
-<hr>
-<router-outlet></router-outlet>
+<header class="barra">
+  <div class="contenedor barra-interior">
+    <a routerLink="/" class="marca" aria-label="CineTown, inicio">
+      <img src="imagenes/logo/LOGO%20CINETOWN%20(SIN%20FONDO).png" alt="" height="28">
+      <span>CINETOWN</span>
+    </a>
+
+    <nav aria-label="Principal">
+
+      @if (perfil(); as p) {
+        <!-- El menú lo decide el perfil, cada rol ve solo sus opciones (polimorfismo) -->
+
+        @for (opcion of p.opcionesMenu(); track opcion.ruta) {
+          <a [routerLink]="opcion.ruta" routerLinkActive="activo">{{ opcion.texto }}</a>
+        }
+
+        <span class="usuario">{{ p.username }} · {{ p.rol }}</span>
+        <button type="button" class="secundario" (click)="cerrarSesion()">Cerrar sesión</button>
+
+      } @else {
+        <a routerLink="/cartelera" routerLinkActive="activo">Cartelera</a>
+        <a routerLink="/sesiones" routerLinkActive="activo">Sesiones</a>
+        <a routerLink="/login" class="boton-borde">Login / Registro</a>
+      }
+
+    </nav>
+  </div>
+</header>
+
+<main class="contenedor principal">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="pie">
+  <div class="contenedor pie-interior">
+    <span class="marca"><img src="imagenes/logo/LOGO%20CINETOWN%20(SIN%20FONDO).png" alt="" height="22"> cinetown</span>
+    <span>Historias que merecen una gran pantalla.</span>
+    <span>© 2026 Cinetown</span>
+  </div>
+</footer>

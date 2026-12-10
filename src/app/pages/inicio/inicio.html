@@ -1,0 +1,73 @@
+<!-- Película destacada: cambia sola cada 7 segundos -->
+@for (p of destacadaLista(); track p.id) {
+  <section class="hero" aria-label="Película destacada">
+    <img class="hero-imagen" [src]="imagen(p.titulo)" [alt]="'Cartel de ' + p.titulo">
+    <div class="hero-sombra"></div>
+
+    <div class="hero-contenido">
+      <span class="chip">PELÍCULA DESTACADA</span>
+      <h1>{{ p.titulo }}</h1>
+      <p class="datos">{{ generosTexto(p) }} · {{ p.anio }}</p>
+      <p class="sinopsis">{{ p.sinopsis }}</p>
+
+      <div class="botones">
+        <a class="boton" routerLink="/sesiones" [queryParams]="{ peliculaId: p.id }">Ver sesiones →</a>
+        <a class="boton secundario" routerLink="/cartelera">Explorar cartelera</a>
+      </div>
+    </div>
+  </section>
+}
+
+@if (peliculas().length > 1) {
+  <div class="puntos" role="tablist" aria-label="Elegir película destacada">
+
+    @for (p of peliculas(); track p.id; let i = $index) {
+      <button
+        type="button"
+        class="punto"
+        role="tab"
+        [class.activo]="i === indice()"
+        [attr.aria-selected]="i === indice()"
+        [attr.aria-label]="p.titulo"
+        (click)="elegir(i)"
+      ></button>
+    }
+  </div>
+}
+
+<section class="seccion">
+  <p class="etiqueta">01 / EN LA GRAN PANTALLA</p>
+  <div class="seccion-cabecera">
+    <div>
+      <h2>En cartelera</h2>
+      <p class="subtitulo">Las películas activas de Cinetown, en un solo lugar.</p>
+    </div>
+    <a class="boton-borde" routerLink="/cartelera">Ver toda la cartelera →</a>
+  </div>
+
+  <div class="tira">
+    @for (p of peliculas(); track p.id) {
+      <a class="mini" [routerLink]="['/pelicula', p.id]">
+        <img [src]="imagen(p.titulo)" [alt]="'Cartel de ' + p.titulo" loading="lazy">
+        <strong>{{ p.titulo }}</strong>
+        <small>{{ p.generos[0]?.nombre }}</small>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="seccion guia">
+  <p class="etiqueta">02 / TU VISITA</p>
+  <div class="seccion-cabecera">
+    <div>
+      <h2>Guía del cine</h2>
+      <p class="subtitulo">De la cartelera a tu butaca en tres pasos.</p>
+    </div>
+    <a class="boton" routerLink="/sesiones">Consultar horarios →</a>
+  </div>
+  <ol class="pasos">
+    <li><span>01</span><strong>Elige tu película</strong><p>Explora las películas activas y descubre qué historia te apetece ver.</p></li>
+    <li><span>02</span><strong>Encuentra tu sesión</strong><p>Consulta el día, la hora y la sala en la página de Sesiones.</p></li>
+    <li><span>03</span><strong>Elige tu asiento</strong><p>Marca en el mapa de la sala dónde quieres sentarte y confirma tu compra.</p></li>
+  </ol>
+</section>

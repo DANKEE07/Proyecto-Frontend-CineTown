@@ -5,18 +5,22 @@ form {
   max-width: 350px;
 }
 
+
 input {
   padding: 10px;
 }
+
 
 button {
   padding: 10px;
   cursor: pointer;
 }
 
+
 article {
   margin-top: 20px;
 }
+
 
 .error {
   color: red;
