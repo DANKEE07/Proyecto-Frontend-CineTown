@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CrearSesion, Ocupacion, Sala, Sesion } from '../models/sesion';
+import { Asientos, CrearSesion, Ocupacion, Sala, Sesion } from '../models/sesion';
 
 @Injectable({
   providedIn: 'root',
@@ -32,6 +32,11 @@ export class SesionService {
 
 
 
+
+  // GET /sesiones/{id}/asientos (público) capacidad y asientos ocupados
+  asientos(idSesion: number): Observable<Asientos> {
+    return this.http.get<Asientos>(`${this.url}/sesiones/${idSesion}/asientos`);
+  }
 
   // GET /salas (ADMIN y TAQUILLA)
   listarSalas(): Observable<Sala[]> {

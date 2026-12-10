@@ -1,0 +1,38 @@
+:host { display: block; }
+
+.pantalla {
+  margin: 0 auto 20px;
+  max-width: 420px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: .3em;
+  color: var(--suave);
+  padding: 6px 0;
+  border-top: 3px solid var(--acento);
+  border-radius: 50% 50% 0 0 / 14px 14px 0 0;
+  background: linear-gradient(to bottom, rgba(77, 163, 255, .18), transparent);
+}
+
+.sala { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.fila { display: flex; gap: 6px; align-items: center; }
+.letra { width: 18px; font-size: 12px; color: var(--suave); text-align: center; }
+
+.asiento {
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px 6px 3px 3px;
+  border: 1px solid var(--borde);
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-block;
+}
+.asiento:hover:not(:disabled) { border-color: var(--acento); }
+.asiento.elegido { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); font-weight: 700; }
+.asiento.ocupado { background: #2b2b3a; color: #5d5d75; border-color: #2b2b3a; cursor: not-allowed; }
+
+.leyenda { display: flex; gap: 18px; justify-content: center; margin-top: 16px; font-size: 12px; color: var(--suave); }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda .asiento { width: 16px; height: 14px; cursor: default; }

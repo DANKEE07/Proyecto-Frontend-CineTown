@@ -4,6 +4,7 @@ export interface CrearCompra {
   idUsuario: number;
   numEntradas: number;
   email: string;
+  asientos?: number[]; // números de los asientos elegidos (opcional)
 }
 
 

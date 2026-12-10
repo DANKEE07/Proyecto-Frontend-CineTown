@@ -35,7 +35,7 @@ export abstract class Perfil {
   // Menú completo: opciones públicas + las del perfil
   opcionesMenu(): OpcionMenu[] {
     return [
-      { texto: "Cartelera", ruta: "/" },
+      { texto: "Cartelera", ruta: "/cartelera" },
       { texto: "Sesiones", ruta: "/sesiones" },
       ...this.opcionesPropias(),
     ];

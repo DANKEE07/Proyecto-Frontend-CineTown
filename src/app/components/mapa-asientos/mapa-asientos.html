@@ -1,0 +1,27 @@
+<div class="pantalla">PANTALLA</div>
+
+<div class="sala" role="group" aria-label="Mapa de asientos">
+  @for (fila of filas(); track fila.letra) {
+    <div class="fila">
+      <span class="letra">{{ fila.letra }}</span>
+      @for (n of fila.asientos; track n) {
+        <button
+          type="button"
+          class="asiento"
+          [class.ocupado]="estaOcupado(n)"
+          [class.elegido]="estaElegido(n)"
+          [disabled]="estaOcupado(n)"
+          [attr.aria-label]="descripcion(n)"
+          [attr.aria-pressed]="estaElegido(n)"
+          (click)="pulsar(n)"
+        >{{ columna(n) }}</button>
+      }
+    </div>
+  }
+</div>
+
+<div class="leyenda">
+  <span><i class="asiento"></i> Libre</span>
+  <span><i class="asiento elegido"></i> Elegido</span>
+  <span><i class="asiento ocupado"></i> Ocupado</span>
+</div>

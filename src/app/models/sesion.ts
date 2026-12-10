@@ -48,3 +48,9 @@ export interface Ocupacion {
   entradasVendidas: number;
   ocupacion: number; // porcentaje 0-100
 }
+
+// AsientosDTO (GET /sesiones/{id}/asientos) asientos de la sala y cuáles están ocupados
+export interface Asientos {
+  capacidad: number;
+  ocupados: number[];
+}
