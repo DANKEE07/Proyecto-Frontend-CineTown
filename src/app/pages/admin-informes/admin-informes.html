@@ -1,0 +1,51 @@
+
+<h1>Informe de ocupación</h1>
+
+
+<label for="fecha-inf">Fecha:</label>
+<input
+  id="fecha-inf"
+  type="date"
+  [value]="fecha()"
+  (change)="fecha.set($any($event.target).value)"
+>
+<button (click)="consultar()">Consultar</button>
+
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+
+@if (cargando()) {
+  <p>Cargando informe...</p>
+} @else {
+  <p>
+    Sesiones: <strong>{{ datos().length }}</strong> ·
+    Entradas vendidas: <strong>{{ totalEntradas() }}</strong> ·
+    Ocupación media: <strong>{{ media() | number: "1.0-2" }} %</strong>
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Sesión</th><th>Película</th><th>Sala</th><th>Entradas</th><th>Ocupación</th></tr>
+    </thead>
+    <tbody>
+
+      @for (o of ordenadas(); track o.idSesion) {
+        <tr>
+          <td>{{ o.idSesion }}</td>
+          <td>{{ o.pelicula }}</td>
+          <td>{{ o.sala }}</td>
+          <td>{{ o.entradasVendidas }}</td>
+          <td>
+            <progress [value]="o.ocupacion" max="100"></progress>
+            {{ o.ocupacion | number: '1.0-2' }} %
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5">No hay sesiones ese día.</td></tr>
+      }
+    </tbody>
+  </table>
+}
