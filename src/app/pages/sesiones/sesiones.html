@@ -33,11 +33,6 @@
 
 
 
-@if (mensajeCompra()) {
-  <p class="ok" role="status">{{ mensajeCompra() }}</p>
-}
-
-
 @if (errorCompra() && !seleccionada()) {
   <p class="error" role="alert">{{ errorCompra() }}</p>
 }

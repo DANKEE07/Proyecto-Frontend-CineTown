@@ -1,3 +1,4 @@
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -30,6 +31,8 @@ const MAXIMO_ENTRADAS = 10;
 
 export class Sesiones implements OnInit {
   private sesionService = inject(SesionService);
+
+  private snack = inject(MatSnackBar);
   private compraService = inject(CompraService);
   private usuarioService = inject(UsuarioService);
   private router = inject(Router);
@@ -286,8 +289,10 @@ export class Sesiones implements OnInit {
 
     this.compraService.crearCompra(datos).subscribe({
       next: (respuesta) => {
-        this.mensajeCompra.set(
+        this.snack.open(
           `Compra realizada. Código: ${respuesta.codigo} · Asientos: ${this.etiquetas()}`,
+          'Cerrar',
+          { duration: 5000 },
         );
         this.cerrarCompra();
         this.email = "";

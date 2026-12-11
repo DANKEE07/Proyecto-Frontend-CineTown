@@ -1,3 +1,4 @@
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CompraService } from '../../services/compra.service';
@@ -18,6 +19,9 @@ import { filtrarCompras, ordenarPorFechaDesc } from '../../utils/calculos';
 
 export class Compras implements OnInit {
   private compraService = inject(CompraService);
+
+  // Avisos Emergentes con Angular Material
+  private snack = inject(MatSnackBar);
   private usuarioService = inject(UsuarioService);
 
   compras = signal<Compra[]>([]);
@@ -63,7 +67,7 @@ export class Compras implements OnInit {
     this.compraService.cancelarCompra(codigo).subscribe({
       next: (actualizada) => {
         this.compras.update((lista) => lista.map((c) => (c.codigo === actualizada.codigo ? actualizada : c)));
-        this.mensaje.set("Compra cancelada correctamente.");
+        this.snack.open("Compra cancelada correctamente.", "Cerrar", { duration: 4000 });
       },
 
       error: (e: HttpErrorResponse) => this.error.set(mensajeError(e)),

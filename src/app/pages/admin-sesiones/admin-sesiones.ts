@@ -1,3 +1,4 @@
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -20,6 +21,10 @@ export class AdminSesiones implements OnInit {
 
 
   private peliculaService = inject(PeliculaService);
+
+
+  // Avisos emergentes de Angular Material
+  private snack = inject(MatSnackBar);
   private sesionService = inject(SesionService);
   private fb = inject(FormBuilder);
 
@@ -104,7 +109,7 @@ export class AdminSesiones implements OnInit {
 
     this.sesionService.crear(datos).subscribe({
       next: (creada) => {
-        this.mensaje.set(`Sesión creada: ${creada.pelicula.titulo} en la sala ${creada.sala.numero}`);
+        this.snack.open(`Sesión creada: ${creada.pelicula.titulo} en la sala ${creada.sala.numero}`, "Cerrar", { duration: 4000 });
         // Muestro el día de la sesión que se acaba de crear
         this.fecha.set(inicio.slice(0, 10));
         this.cargarSesiones();

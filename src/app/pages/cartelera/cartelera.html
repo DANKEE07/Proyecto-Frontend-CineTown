@@ -8,7 +8,7 @@
 
 
 
-<!-- Botones de género: el activo se marca comparando con el filtro actual -->
+<!-- Botones de género, el activo se marca comparando con el filtro actual -->
 <div class="chips" role="group" aria-label="Filtrar por género">
   <button type="button" class="chip" [class.activo]="!filtros.genero" (click)="elegirGenero('')">Todas</button>
   @for (g of generos(); track g.id) {
@@ -75,10 +75,14 @@
   </div>
 
   @if (totalPaginas() > 1) {
-    <nav class="paginas" aria-label="Paginación">
-      <button (click)="cambiarPagina(-1)" [disabled]="pagina() === 0">Anterior</button>
-      <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
-      <button (click)="cambiarPagina(1)" [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>
-    </nav>
+    <!-- length = total de películas, pageSize = las que se piden al back (6), pageIndex = página actual -->
+    <mat-paginator class="paginas"
+                   [length]="totalPeliculas()"
+                   [pageSize]="6"
+                   [pageIndex]="pagina()"
+                   [hidePageSize]="true"
+                   (page)="cambiarPagina($event)"
+                   aria-label="Paginación de la cartelera">
+    </mat-paginator>
   }
 }

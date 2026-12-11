@@ -1,3 +1,4 @@
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -17,6 +18,10 @@ import { mensajeError } from '../../utils/errores';
 export class CompraPage {
 
   private compraService = inject(CompraService);
+
+  // Avisos emergentes de Angular Material
+
+  private snack = inject(MatSnackBar);
   private usuarioService = inject(UsuarioService);
 
 
@@ -64,7 +69,7 @@ export class CompraPage {
     this.compraService.cancelarCompra(codigo).subscribe({
       next: (respuesta) => {
         this.compra.set(respuesta);
-        this.mensaje.set("La compra se ha cancelado correctamente");
+        this.snack.open("La compra se ha cancelado correctamente", "Cerrar", { duration: 4000 });
       },
       error: (e: HttpErrorResponse) => this.error.set(mensajeError(e)),
     });

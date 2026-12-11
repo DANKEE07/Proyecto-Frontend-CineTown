@@ -1,3 +1,4 @@
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
@@ -19,6 +20,8 @@ import { ordenarPorFechaDesc, totalGastado } from '../../utils/calculos';
 
 export class MisCompras implements OnInit {
   private compraService = inject(CompraService);
+
+  private snack = inject(MatSnackBar);
 
   compras = signal<Compra[]>([]);
   cargando = signal(true);
@@ -60,7 +63,7 @@ export class MisCompras implements OnInit {
       next: (actualizada) => {
         // Sustituyo solo la compra cancelada en la lista, sin volver a pedirle tod0 al servidor
         this.compras.update((lista) => lista.map((c) => (c.codigo === actualizada.codigo ? actualizada : c)));
-        this.mensaje.set("Compra cancelada, las entradas han vuelto a estar disponibles");
+        this.snack.open("Compra cancelada, las entradas han vuelto a estar disponibles", "Cerrar", { duration: 4000 });
       },
 
       error: (e: HttpErrorResponse) => this.error.set(mensajeError(e)),

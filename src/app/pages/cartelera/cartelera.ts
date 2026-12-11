@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { PeliculaService } from '../../services/pelicula.service';
 import { FiltrosPelicula, GeneroCartelera, Pelicula } from '../../models/pelicula';
 import { formatearDuracion } from '../../utils/formato';
@@ -8,7 +9,7 @@ import { imagenPelicula } from '../../utils/imagenes';
 
 @Component({
   selector: 'app-cartelera',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MatPaginatorModule],
   templateUrl: './cartelera.html',
   styleUrl: './cartelera.css',
 })
@@ -103,8 +104,9 @@ export class Cartelera implements OnInit {
 
 
 
-  cambiarPagina(salto: number): void {
-    this.pagina.update((actual) => actual + salto);
+  // El paginador de Material avisa con un evento (page) y nos dice a qué página (pageIndex) se ha movido
+  cambiarPagina(evento: PageEvent): void {
+    this.pagina.set(evento.pageIndex);
     this.cargarPeliculas();
   }
 }

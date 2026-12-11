@@ -1,3 +1,4 @@
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -15,6 +16,9 @@ import { mensajeError } from '../../utils/errores';
 
 export class AdminPeliculas implements OnInit {
   private peliculaService = inject(PeliculaService);
+
+  // Avisos emergentes de Angular Material
+  private snack = inject(MatSnackBar);
   private fb = inject(FormBuilder);
 
 
@@ -143,7 +147,7 @@ export class AdminPeliculas implements OnInit {
 
 
 
-    // Si estamos editando se usa PUT; si no, POST
+    // Si estamos editando se usa PUT si no, POST
     const peticion = editada
       ? this.peliculaService.modificar(editada.id, datos)
       : this.peliculaService.crear(datos);
@@ -152,7 +156,7 @@ export class AdminPeliculas implements OnInit {
 
     peticion.subscribe({
       next: () => {
-        this.mensaje.set(editada ? "Película modificada correctamente" : "Película creada correctamente");
+        this.snack.open(editada ? "Película modificada correctamente" : "Película creada correctamente", "Cerrar", { duration: 4000 });
         this.limpiarFormulario();
         this.cargarPeliculas();
       },
@@ -170,7 +174,7 @@ export class AdminPeliculas implements OnInit {
     this.peliculaService.cambiarCartelera(p.id, !p.activo).subscribe({
       next: (actualizada) => {
         this.peliculas.update((lista) => lista.map((x) => (x.id === actualizada.id ? actualizada : x)));
-        this.mensaje.set(actualizada.activo ? "Película puesta en cartelera" : "Película retirada de cartelera");
+        this.snack.open(actualizada.activo ? "Película puesta en cartelera" : "Película retirada de cartelera", "Cerrar", { duration: 4000 });
       },
       error: (e: HttpErrorResponse) => this.error.set(mensajeError(e)),
     });

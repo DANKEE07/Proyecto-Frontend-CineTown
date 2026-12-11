@@ -1,3 +1,5 @@
+@import '@angular/material/prebuilt-themes/azure-blue.css';
+
 /* Variables: los colores y medidas se definen una sola vez y se reutilizan con var(--nombre) */
 :root {
   --fondo: #0b0b12;
@@ -274,4 +276,22 @@ progress {
 .subtitulo {
   color: var(--suave);
   margin: 4px 0 0;
+}
+
+
+
+/* Material en modo oscuro: le digo al navegador que la página es oscura y ajusto los colores base
+   para que el paginador y los avisos combinen con el tema de CineTown */
+html {
+  color-scheme: dark;
+  --mat-sys-surface: var(--superficie);
+  --mat-sys-on-surface: var(--texto);
+  --mat-sys-on-surface-variant: var(--suave);
+  --mat-sys-primary: var(--acento);
+  --mat-sys-inverse-surface: var(--superficie-2);
+  --mat-sys-inverse-on-surface: var(--texto);
+}
+
+mat-paginator {
+  background: transparent;
 }

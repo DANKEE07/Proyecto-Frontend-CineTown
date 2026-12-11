@@ -1,9 +1,17 @@
 .barra {
+  /* mat-toolbar pone su propio color y altura, aquí los dejo con los de CineTown */
+  height: auto;
+  padding: 0;
+  color: var(--texto);
   border-bottom: 1px solid var(--borde);
   background: var(--fondo);
   position: sticky;
   top: 0;
   z-index: 10;
+}
+
+.barra .barra-interior {
+  width: 100%;
 }
 
 
